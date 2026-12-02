@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+node_modules/
+.next/
+gui/interfaz/next-env.d.ts
+firmware/**/build/
+*.kicad_prl
+*-backups/
+.DS_Store
+Thumbs.db

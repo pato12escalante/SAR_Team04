@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es" translate="no" class="notranslate">
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consola AGV SAR</title>
+<link rel="stylesheet" href="/style.css">
+<header><div><span class="small">AGV SAR</span><h1>Consola de control</h1></div><div class="indicators"><span id="status">Simulación</span><span id="pad">Xbox sin detectar</span><button id="stop">Parar</button></div></header>
+<main>
+<section class="connection">
+<label>Puerto <select id="port" aria-label="Puerto del ESP32"></select></label><button id="ports">Actualizar</button><button id="connect">Conectar ESP32</button>
+<button id="arm" disabled>Banco V6 en pestaña Motores</button><span id="message" role="status"></span><span id="portHint" role="status"></span>
+</section>
+<nav class="tabs" role="tablist" aria-label="Paneles de control">
+<button id="tab-operacion" role="tab" aria-selected="true" aria-controls="panel-operacion" tabindex="0">Operación</button>
+<button id="tab-trayectorias" role="tab" aria-selected="false" aria-controls="panel-trayectorias" tabindex="-1">Trayectorias</button>
+<button id="tab-cinematica" role="tab" aria-selected="false" aria-controls="panel-cinematica" tabindex="-1">Cinemática</button>
+<button id="tab-camara" role="tab" aria-selected="false" aria-controls="panel-camara" tabindex="-1">Cámara</button>
+<button id="tab-xbox" role="tab" aria-selected="false" aria-controls="panel-xbox" tabindex="-1">Xbox</button>
+<button id="tab-motores" role="tab" aria-selected="false" aria-controls="panel-motores" tabindex="-1">Motores V6</button>
+</nav>
+<div id="panel-operacion" role="tabpanel" aria-labelledby="tab-operacion" class="operation-grid">
+<section class="scene-card">
+<div class="heading"><h2>AGV y brazo</h2><div class="scene-tools">
+<button id="orbit">Perspectiva</button><button id="side">Lateral</button>
+<button id="top">Superior</button><button id="zoomOut" aria-label="Alejar">−</button>
+<button id="zoomIn" aria-label="Acercar">+</button><button id="clearScene">Limpiar trazas</button><button id="workspace" aria-pressed="false" title="Verde: la pinza llega sin chocar · Rojo: chocaría con el suelo, chasis o ruedas">Área de trabajo</button></div></div>
+<canvas id="scene" width="1000" height="640" aria-label="Modelo 3D articulado del AGV. Arrastra para girar."></canvas>
+<div class="row"><span id="opCartState" role="status">Simulación</span><button id="opCartStop">STOP / deshabilitar</button></div><p>Banco: habilita en Motores V6; en Operación usa Y para Base/Brazo y mantén LB. La vista de base es una estimación visual según encoders y consigna; no es posición física. TD deshabilitada. El brazo real se controla en el panel Brazo físico.</p><p class="scene-caption">Arrastra para orbitar · Rueda del ratón para acercar · Modelo cinemático</p>
+</section><div class="operation-side"><section class="jog"><h2>Control articular</h2><div class="readout" id="tcp"></div>
+<div class="sliders" id="joints"></div>
+<div class="row"><button id="home">Pose inicial</button><button id="grip">Abrir pinza</button><button id="joint">Simular articular</button></div>
+<p>Para interpolar, fija la pose final con los deslizadores o escribiendo los grados (Enter para aplicar) y pulsa Simular articular. La pose inicial es la registrada al mover una articulación por primera vez.</p>
+</section><section class="arm-hw"><div class="heading"><h2>Brazo físico · PCA9685</h2><span id="armState" role="status">Sin conexión</span></div>
+<div class="row"><button id="armToggle" aria-pressed="false">Activar brazo</button><button id="armRelease">Soltar servos</button></div>
+<div class="row"><button id="armGo" class="primary">Mover a pose</button><span id="armProgress"></span></div>
+<div class="row" id="armSigns"><span>Invertir giro:</span></div>
+<div class="row"><span>Pinza (servo, °):</span><label>abierta <input id="gripOpen" class="grip-deg" type="number" min="0" max="180" step="1"></label><label>cerrada <input id="gripClosed" class="grip-deg" type="number" min="0" max="180" step="1"></label></div>
+<div class="row"><label>TRIM hombro B (µs) <input id="armTrim" type="number" min="-150" max="150" step="5" value="0"></label><button id="armTrimSet">Aplicar TRIM</button></div>
+<div class="readout" id="armServo">Servos: —</div>
+<p id="armNote"></p>
+</section><section><h2>Base Mecanum</h2><div class="readout" id="pose"></div><table><thead><tr><th>Rueda</th><th>Consigna rad/s</th><th>Medición rad/s</th><th>CPR ×4</th></tr></thead><tbody id="wheels"></tbody></table>
+<details><summary>Matrices directa e inversa de la base</summary><pre id="baseMatrices"></pre></details>
+</section></div>
+</div>
+<div id="panel-trayectorias" role="tabpanel" aria-labelledby="tab-trayectorias" class="grid" hidden>
+<section><div class="heading"><h2>Ruta de la base</h2><button id="clear">Limpiar trazas</button></div>
+<canvas id="map" width="700" height="460" aria-label="Trayectoria y posición de la base en XY"></canvas>
+<div class="row"><button id="route">Simular ruta</button><button id="clearRoute">Borrar puntos</button><span id="waypoints">0 puntos</span></div>
+<p>Haz clic en el plano para añadir puntos. Plano en mm. Verde claro indica simulación y naranja indica odometría recibida.</p>
+</section><section><div class="heading"><h2>Trayectoria TCP</h2>
+<select id="view" aria-label="Proyección de trayectoria"><option value="xz">XZ</option><option value="xy">XY</option></select></div>
+<canvas id="robot" width="700" height="460" aria-label="Trayectoria del TCP en milímetros"></canvas>
+<p>Marco del brazo. Verde para simulación y naranja para TCP calculado con los ángulos recibidos.</p></section>
+</div>
+<div id="panel-cinematica" role="tabpanel" aria-labelledby="tab-cinematica" class="grid" hidden>
+<section><h2>Inversa y trayectorias TCP</h2>
+<div class="inputs" id="goal"></div>
+<div class="row"><button id="solve">Resolver IK</button><select id="solution" aria-label="Solución para trayectoria"></select><button id="apply">Simular solución</button><button id="cart">Simular recta LSPB</button></div>
+<pre id="ik">Selecciona un objetivo cartesiano.</pre>
+<canvas id="error" width="700" height="205" aria-label="Convergencia de los métodos numéricos"></canvas>
+</section><section><h2>Denavit–Hartenberg y diagnóstico</h2>
+<table><thead><tr><th>i</th><th>θ (°)</th><th>d (mm)</th><th>a (mm)</th><th>α (°)</th></tr></thead><tbody id="dh"></tbody></table>
+<p id="indices"></p>
+<h3>Transformación T₀₄</h3><pre id="transform"></pre>
+<details><summary>Jacobiano 4 × 4</summary><pre id="jacobian"></pre></details>
+</section>
+</div>
+<div id="panel-camara" role="tabpanel" aria-labelledby="tab-camara" class="camera-panel" hidden>
+<section><h2>Cámara</h2><form id="camera"><label>Dirección de la cámara <input id="url" type="url" value="http://192.168.4.200" placeholder="http://IP o http://IP:81/stream" required></label><button>Mostrar</button><button type="button" id="detect">Detectar ArUco</button><button type="button" id="cameraStop">Cerrar cámara</button><button type="button" id="flash" aria-pressed="false">Flash</button></form>
+<div class="row"><label>Perfil <select id="cameraProfile"><option value="practica">Práctica · ID 5</option><option value="equipo">Equipo · ID 3</option><option value="local">Personalizado</option></select></label>
+<label>Diccionario <select id="dictionary"><option>4X4_50</option><option>5X5_100</option><option>6X6_250</option></select></label>
+<label>ID <input id="targetId" type="number" min="0" max="249" value="5" style="width:5em"></label>
+<label>Lado (mm) <input id="markerSize" type="number" min="0.1" max="1000" step="any" value="50" style="width:6em"></label></div>
+<p id="flashStatus" role="status" hidden></p><p id="calibrationNote">Ajusta el lado según tu marcador impreso.</p>
+<img id="stream" alt="Video de la cámara" hidden><p id="cameraStatus">Esperando la URL del flujo de la ESP32-CAM.</p>
+</section>
+</div>
+<div id="panel-xbox" role="tabpanel" aria-labelledby="tab-xbox" class="camera-panel" hidden>
+<section><h2>Control Xbox</h2><p>Conecta el control y pulsa cualquier botón con esta ventana activa. Mantén <b>LB</b> para mover.</p>
+<div class="row"><label>Modo <select id="gamepadMode"><option value="ARM">Brazo</option><option value="CART">Base</option></select></label><span id="deadman">LB suelto</span></div>
+<table><thead><tr><th>Entrada</th><th>Brazo</th><th>Base</th></tr></thead><tbody>
+<tr><th>Joystick izquierdo</th><td>Elegir cintura y hombro (vista 3D)</td><td>Giro y avance</td></tr>
+<tr><th>Joystick derecho</th><td>Elegir codo y muñeca (vista 3D)</td><td>Desplazamiento lateral con eje horizontal</td></tr>
+<tr><th>RT / LT</th><td>—</td><td>Giro horario / antihorario (banco físico)</td></tr><tr><th>A / B</th><td>Abrir / cerrar pinza (brazo real si está activo)</td><td>—</td></tr>
+<tr><th>X</th><td>Mover a pose: el brazo real va a la pose elegida, todos los servos a la vez</td><td>—</td></tr>
+<tr><th>RB (mantener)</th><td>En vivo: mientras lo mantienes (no hace falta LB), el brazo real sigue los sticks. Al soltarlo se queda quieto.</td><td>—</td></tr>
+<tr><th>Y</th><td colspan="2">Alternar modo. Suelta LB antes de volver a mover.</td></tr>
+</tbody></table>
+<div id="padLiveXbox" class="pad-live" aria-label="Entradas Xbox"></div><p>Para mover motores físicos, selecciona Base y abre Operación o Motores V6 (habilita el banco primero). En simulación también puedes mantener Espacio y usar W/A/S/D y Q/E para la base.</p></section>
+</div>
+<div id="panel-motores" role="tabpanel" aria-labelledby="tab-motores" hidden>
+<section><div class="heading"><h2>Banco físico V6 · 3 motores</h2><span id="cartState">Desconectado</span></div>
+<p>Solo ruedas elevadas. TD deshabilitada. Brazo, cámara y odometría física no controlados por V6. Direcciones de chasis teóricas, no verificadas.</p>
+<label><input type="checkbox" id="cartSafe"> Ruedas elevadas, desconexión física de potencia accesible</label>
+<div class="row"><button id="cartArm">Habilitar banco</button><button id="cartStop">STOP / deshabilitar</button><button id="cartStatus">STATUS</button><button id="cartReset">Reset fault</button><a href="/cart.csv" download="CartPI_V6_telemetry.csv">Exportar CSV</a></div>
+<p id="cartNotice" role="status"></p>
+<table><thead><tr><th>Rueda</th><th>Objetivo RPM</th><th>Rampa</th><th>RPM real</th><th>RPM raw</th><th>PWM %</th><th>Inv.</th><th>Verificada</th></tr></thead><tbody id="cartRows"></tbody></table>
+<div class="row"><label>Rueda <select id="cartWheel"><option>DI</option><option>DD</option><option>TI</option><option>TD</option></select></label><button id="cartOpen">Open-loop +40%</button><button id="cartPlus">Verify +1</button><button id="cartMinus">Verify −1</button></div>
+<p id="cartSign" role="status"></p>
+<p>Observa giro libre y signo raw durante la prueba. Espera reposo antes de verificar. Los datos caducados se muestran como —.</p>
+</section><div class="grid cart-grid"><section><h2>Direcciones de banco</h2><label>Magnitud RPM <input id="cartSpeed" type="number" min="25" max="35" step="1" value="25"></label>
+<div class="cart-pad"><button data-dir="nw">↖</button><button data-dir="forward">↑</button><button data-dir="ne">↗</button><button data-dir="left">←</button><button id="cartStop2">STOP</button><button data-dir="right">→</button><button data-dir="sw">↙</button><button data-dir="back">↓</button><button data-dir="se">↘</button><button data-dir="ccw">↺</button><span></span><button data-dir="cw">↻</button></div>
+<p>Habilita una vez por sesión. Suelta para detener; espera reposo y al menos 1,5 s antes de una nueva pulsación. Xbox: modo Base, LB + joystick o RT/LT (giro). Cambiar dirección detiene; suelta LB y vuelve a pulsarlo tras reposo. STOP, fallo o pérdida de foco deshabilitan el banco.</p>
+<div id="padLiveMotor" class="pad-live"></div></section><section><div class="cart-preview"><h2>Vista en vivo · encoders</h2><canvas id="cartView" width="640" height="310" aria-label="Animación de ruedas a partir de RPM medidos"></canvas><p id="cartViewNote">Dirección solicitada, no odometría física. TD deshabilitada.</p></div><h2>Registro V6</h2><pre id="cartLog" class="cart-log"></pre></section></div></div>
+</main>
+<script src="/brazo_mesh.js" defer></script>
+<script src="/scene.js" defer></script>
+<script src="/app.js" defer></script>
+<script src="/cart.js" defer></script>
+</html>
+
+

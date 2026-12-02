@@ -1,0 +1,146 @@
+** Drc report for AGV_ARM.kicad_pcb **
+** Created on 2026-12-01T21:55:50 **
+** Report includes: Errors, Warnings **
+
+** Found 37 DRC violations **
+[malformed_courtyard]: La huella tiene un patio mal formado (no es una forma cerrada)
+    Local override; error
+    @(203.3270 mm, 87.3760 mm): Footprint JP8
+[malformed_courtyard]: La huella tiene un patio mal formado (no es una forma cerrada)
+    Local override; error
+    @(126.5000 mm, 77.9674 mm): Footprint JP2
+[malformed_courtyard]: La huella tiene un patio mal formado (no es una forma cerrada)
+    Local override; error
+    @(209.2960 mm, 87.2490 mm): Footprint JP5
+[pth_inside_courtyard]: PTH inside courtyard
+    Local override; error
+    @(126.5000 mm, 78.2214 mm): PTH pad 1 [VBUS] of JP2
+    @(80.5600 mm, 76.8300 mm): Footprint U2
+[courtyards_overlap]: Courtyards overlap
+    Rule: restricciones de configuración de placa para patios; error
+    @(171.3800 mm, 81.6000 mm): Footprint JP10
+    @(169.8500 mm, 78.0000 mm): Footprint J5
+[starved_thermal]: Conexión de alivio térmico a la zona incompleta (capa B.Cu; zona recuento mínimo de radios 2; 1 real)
+    Local override; error
+    @(91.0000 mm, -5.0000 mm): Zone [GND] on B.Cu, priority 0
+    @(227.0760 mm, 17.7800 mm): PTH pad 4 [GND] of U11
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(85.0000 mm, -6.0000 mm): Rectangle on Edge.Cuts
+    @(234.6960 mm, 81.2800 mm): Reference field of U14
+[lib_footprint_issues]: La configuración actual no incluye la biblioteca de huellas 'Propuestasf'
+    Local override; warning
+    @(203.3270 mm, 87.3760 mm): Footprint JP8
+[lib_footprint_mismatch]: La huella 'TestPoint_Bridge_Pitch7.62mm_Drill1.3mm' no coincide con la copia en la biblioteca 'TestPoint'
+    Local override; warning
+    @(172.7200 mm, 14.7320 mm): Footprint JP3
+[lib_footprint_mismatch]: La huella 'TestPoint_Bridge_Pitch7.62mm_Drill1.3mm' no coincide con la copia en la biblioteca 'TestPoint'
+    Local override; warning
+    @(126.5000 mm, 77.9674 mm): Footprint JP2
+[lib_footprint_issues]: La configuración actual no incluye la biblioteca de huellas 'Propuestasf'
+    Local override; warning
+    @(209.2960 mm, 87.2490 mm): Footprint JP5
+[lib_footprint_issues]: La configuración actual no incluye la biblioteca de huellas 'Propuestasf'
+    Local override; warning
+    @(80.5600 mm, 76.8300 mm): Footprint U2
+[lib_footprint_mismatch]: La huella 'TestPoint_Bridge_Pitch7.62mm_Drill1.3mm' no coincide con la copia en la biblioteca 'TestPoint'
+    Local override; warning
+    @(164.0840 mm, 80.0100 mm): Footprint JP1
+[lib_footprint_mismatch]: La huella 'TestPoint_Bridge_Pitch7.62mm_Drill1.3mm' no coincide con la copia en la biblioteca 'TestPoint'
+    Local override; warning
+    @(209.2960 mm, 14.4780 mm): Footprint JP4
+[lib_footprint_issues]: La configuración actual no incluye la biblioteca de huellas 'Propuestasf'
+    Local override; warning
+    @(200.6600 mm, 81.2800 mm): Footprint U13
+[lib_footprint_issues]: La configuración actual no incluye la biblioteca de huellas 'Propuestasf'
+    Local override; warning
+    @(111.0400 mm, 37.7200 mm): Footprint U1
+[lib_footprint_mismatch]: La huella 'TestPoint_Bridge_Pitch7.62mm_Drill1.3mm' no coincide con la copia en la biblioteca 'TestPoint'
+    Local override; warning
+    @(199.1868 mm, 16.7132 mm): Footprint JP9
+[lib_footprint_mismatch]: La huella 'TestPoint_Bridge_Pitch7.62mm_Drill1.3mm' no coincide con la copia en la biblioteca 'TestPoint'
+    Local override; warning
+    @(171.3800 mm, 81.6000 mm): Footprint JP10
+[lib_footprint_mismatch]: La huella 'TestPoint_Bridge_Pitch7.62mm_Drill1.3mm' no coincide con la copia en la biblioteca 'TestPoint'
+    Local override; warning
+    @(171.3900 mm, 60.6000 mm): Footprint JP6
+[lib_footprint_issues]: La configuración actual no incluye la biblioteca de huellas 'Propuestasf'
+    Local override; warning
+    @(237.2360 mm, 81.2800 mm): Footprint U14
+[lib_footprint_issues]: La configuración actual no incluye la biblioteca de huellas 'Propuestasf'
+    Local override; warning
+    @(172.7200 mm, 7.6200 mm): Footprint U12
+[lib_footprint_issues]: La configuración actual no incluye la biblioteca de huellas 'Propuestasf'
+    Local override; warning
+    @(209.2960 mm, 7.6200 mm): Footprint U11
+[lib_footprint_issues]: La configuración actual no incluye la biblioteca de huellas 'Propuestasf'
+    Local override; warning
+    @(193.8816 mm, 40.6388 mm): Footprint U3
+[lib_footprint_mismatch]: La huella 'TestPoint_Bridge_Pitch7.62mm_Drill1.3mm' no coincide con la copia en la biblioteca 'TestPoint'
+    Local override; warning
+    @(167.7670 mm, 90.2970 mm): Footprint JP7
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(92.0500 mm, 71.4700 mm): Rectangle of U2 on F.Silkscreen
+    @(124.9000 mm, 79.5674 mm): Segment of JP2 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(87.4400 mm, 69.8200 mm): Rectangle of U1 on F.Silkscreen
+    @(124.9000 mm, 79.5674 mm): Segment of JP2 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(92.0500 mm, 71.4700 mm): Rectangle of U2 on F.Silkscreen
+    @(128.1000 mm, 64.5674 mm): Segment of JP2 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(87.4400 mm, 69.8200 mm): Rectangle of U1 on F.Silkscreen
+    @(128.1000 mm, 64.5674 mm): Segment of JP2 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(112.5640 mm, 69.9720 mm): Reference field of U2
+    @(87.4400 mm, 69.8200 mm): Rectangle of U1 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(227.6519 mm, 54.6388 mm): Segment of U3 on F.Silkscreen
+    @(171.6000 mm, 54.6300 mm): Reference field of R1
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(174.6800 mm, 84.0000 mm): Reference field of JP10
+    @(197.4400 mm, 68.5800 mm): Rectangle of U13 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(169.7800 mm, 80.0000 mm): Segment of JP10 on F.Silkscreen
+    @(170.6500 mm, 80.0600 mm): Segment of J5 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(168.0400 mm, 80.0600 mm): Rectangle of J5 on F.Silkscreen
+    @(169.7800 mm, 80.0000 mm): Segment of JP10 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(169.7800 mm, 80.0000 mm): Segment of JP10 on F.Silkscreen
+    @(197.4400 mm, 68.5800 mm): Rectangle of U13 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(168.0400 mm, 80.0600 mm): Rectangle of J5 on F.Silkscreen
+    @(169.7800 mm, 83.2000 mm): Segment of JP10 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(180.6800 mm, 83.2000 mm): Segment of JP10 on F.Silkscreen
+    @(197.4400 mm, 68.5800 mm): Rectangle of U13 on F.Silkscreen
+[silk_overlap]: Silkscreen clearance
+    Rule: restricciones de configuración de placa para serigrafía; warning
+    @(166.9500 mm, 76.0000 mm): Reference field of J5
+    @(166.4840 mm, 76.7100 mm): Reference field of JP1
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

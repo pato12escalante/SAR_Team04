@@ -1,0 +1,49 @@
+CONSOLA AGV SAR
+
+Abre esta carpeta en VS Code. En su terminal ejecuta:
+    python -m pip install -r requirements.txt
+    python consola.py
+
+El navegador abre una dirección local 127.0.0.1. La terminal muestra la dirección. Ctrl+C cierra el servidor. La simulación está disponible al iniciar.
+
+Controles
+- Xbox en mapeo estándar del navegador. Mantén LB para mover y pulsa Y para alternar Brazo y Base. En Brazo los dos joysticks controlan las cuatro articulaciones y A/B abren/cierran la pinza. En Base el joystick izquierdo controla avance y giro, y el eje horizontal derecho controla el desplazamiento lateral. Suelta LB después de cambiar de modo.
+- En simulación también puedes mantener Espacio y usar W/A/S/D y Q/E. Usa los deslizadores del brazo para mover cada articulación. El primer movimiento del deslizador registra el inicio de la siguiente interpolación articular.
+- Selecciona un TCP (X/Y/Z en mm, cabeceo en grados), resuelve IK y selecciona una solución para ver la interpolación quíntica. Simular recta LSPB usa IK continua en los puntos de una recta con perfil trapezoidal o triangular.
+- Haz clic en el mapa para dibujar los puntos de la ruta del AGV. Simular ruta recorre los segmentos con perfil quíntico. Las trazas verdes son simuladas y las naranjas provienen de la telemetría. El TCP naranja resulta de aplicar FK a los ángulos medidos.
+- Introduce la IP o URL MJPEG de la ESP32-CAM. Para dibujar detecciones elige Detectar ArUco. OpenCV se instala con requirements.txt. El perfil Práctica usa 4X4_50, ID 5. El perfil Equipo usa ID 3, lado inicial de 50 mm y el archivo de calibración 320 × 240 entregado por el equipo. Selecciónalo para esa cámara y confirma el lado del marcador. Se puede cambiar el ID y el diccionario en la pestaña Cámara.
+- Para pose métrica con otra cámara, crea camara_calibrada.json junto a vision.py con K (matriz 3×3), distorsion (vector) y, si se conoce, resolucion_px como [ancho, alto]. Introduce el lado real del marcador en el formulario. Si la cámara está fija al chasis, puedes añadir T_base_camara (matriz homogénea cámara → chasis en mm). La calibración del equipo solo incluye intrínsecos.
+
+Modelo
+- DH medido en ASSY BRAZO.step (brazo fabricado), mm y rad internamente: d1 = 78, a2 = 130, a3 = 95, a4 = 115,35 y d4 = 22,46. El TCP es el punto medio entre las puntas de los dedos; d4 es el desfase lateral de la pinza a lo largo del eje de muñeca, y la IK lo compensa en la cintura. q1 = 0 apunta al frente del AGV (+Y de ASSY AGV.step, hacia donde sale el brazo). Con todos los servos en 90° el brazo queda vertical: HOME = (0; 90; 0; 0)° y cada articulación tiene ±90° alrededor de esa pose (servos de 180°). Validar el sentido de giro de cada servo en el brazo real.
+- Montaje (ASSY AGV.step): pie de la cintura 40 mm al frente del centro del chasis y 60 mm sobre el suelo. La IK, las rectas LSPB y la interpolación articular rechazan poses que tocan el suelo, el chasis (250 × 150 mm), el bloque trasero o las ruedas, con 10 mm de holgura (modelo.py: OBSTACLES, FLOOR_Z, CLEARANCE). Los deslizadores y el Xbox solo respetan los límites articulares.
+- La vista 3D usa las mallas del STEP (brazo_mesh.js, unos 6900 triángulos). Para regenerarla tras cambiar el CAD sigue ../herramientas_cad/LEEME.txt. La apertura cerrada de la pinza en la vista es aproximada.
+- La base supone patrón X y rodillos a 45°. Radios efectivos de 24 mm, centros de rueda a ±95 mm (frente/atrás) y ±90,9 mm (lados) según ASSY AGV.step; L = 185,9 mm en modelo.py y HALF_SUM = 0,1859 m en el firmware V7. Confirmar vía física y orientación de rodillos para la base real.
+- CPR ×4 mostrado por mediana de cuatro ensayos por rueda. DI 1864,69, DD 1787,83, TI 1903,73, TD 1838,07 (motor reemplazado e idéntico; se usa la mediana de los 12 ensayos válidos de DI/DD/TI; los ensayos viejos de TD en calibracion_ruedas.csv son del motor dañado y se ignoran). Los tres valores son estimaciones de banco sujetas a dispersión. Confirmar signo físico instalado y discretización del encoder.
+- El criterio de aplicación de IK en esta consola es residual de posición menor de 2 mm y cabeceo menor de 0,5°. La condición usa Jacobiano con peso angular de 100 mm/rad. El valor Yoshikawa usa el Jacobiano sin ese peso.
+
+Integración física V6 (reemplaza AGVSAR1)
+- Carga ../firmware/CartPI_V7_Brazo (control de motores V6 validado en banco, sin cambios, más el brazo con PCA9685). Cierra el Monitor Serie antes de conectar.
+- Conecta el COM en la barra y abre Motores V6. Espera READY. Si no se reconoce el mensaje de arranque, desconecta y reconecta USB con motores sin potencia y vuelve a conectar.
+- Eleva las ruedas y confirma la casilla. Prueba cada rueda con Open-loop +40%; observa giro libre y signo raw. Al terminar y tras el enfriamiento de 1.5 s, pulsa Verify +1 o -1 según el signo observado. Repite DI/DD/TI/TD.
+- Habilitar banco una vez, elige 25–35 RPM y mantén pulsada una flecha. Suelta para STOP sin deshabilitar el banco; espera reposo y al menos 1,5 s antes de una nueva pulsación. Xbox: selecciona Base en Xbox y vuelve a Motores V6; suelta LB inicialmente, mantén LB y mueve un eje dominante o RT (horario) / LT (antihorario). Ambos gatillos detienen. Un cambio de dirección detiene y requiere soltar LB y volver a pulsarlo tras reposo. STOP explícito, fallo, pérdida de foco o pestaña deshabilitan. No hay mezcla analógica continua ni reversión en marcha. La vista animada muestra RPM de encoders y dirección solicitada, no odometría.
+- Los comandos C se calculan por patrones Mecanum con las cuatro ruedas. H se envía aproximadamente cada 90 ms mientras el navegador renueva el permiso; permiso vencido a 280 ms, watchdog independiente de firmware 500 ms. El STOP de la barra también detiene la base. Mantén desconexión física accesible.
+- El firmware no reporta datos durante fallo: se muestran guiones, no datos obsoletos. STATUS y Reset fault disponibles; investigar antes de resetear. Exportar CSV guarda hasta 100000 muestras de la conexión actual. No representa medición física del brazo ni pose de chasis.
+- El modo físico es exclusivamente banco elevado. V (chasis físico) sigue bloqueado en el firmware. La polaridad física instalada, patrón de rodillos, CPR definitivo, cuarto motor y carga quedan pendientes. Simulación, cinemática y cámara permanecen separadas del control físico.
+- Pruebas de software: python -m unittest -v test_cartlink. Los siete casos usan un puerto simulado, no hardware.
+
+Vista y pestañas
+Operación reúne el modelo 3D de chasis y brazo, los deslizadores y las ruedas. Arrastra en la vista para orbitar y usa la rueda del ratón o los botones para acercar. Perspectiva restablece la cámara. El modelo es una representación articulada inspirada en el ensamble CAD, con geometría simplificada.
+Trayectorias contiene el mapa de puntos de paso del AGV y la traza XZ/XY del TCP. Cinemática reúne IK, DH y diagnósticos. Cámara y Xbox tienen sus propios paneles. La barra de conexión y parada está disponible desde todas las pestañas.
+
+
+Si la cámara responde en el navegador pero /stream no entrega video, Mostrar intenta MJPEG durante 3,5 s y cambia a capturas JPEG por /capture. Esta vista tiene menor fluidez. Detectar ArUco también puede usar capturas si MJPEG se interrumpe. El puerto COM corresponde al controlador del AGV. La cámara transmite por Wi-Fi.
+
+Flash consulta y alterna la intensidad del LED desde la pestaña Cámara. El firmware original enciende el LED mientras transmite MJPEG o al tomar cada foto en el respaldo JPEG. Si cambia de IP, usa la dirección que imprime el monitor serie.
+
+
+V6 UI fix: desactiva traducción automática del navegador. El campo Puerto permite escribir COM18 y ofrece los puertos detectados. Si no aparece ninguno, instala pyserial con el mismo Python que ejecuta consola.py y verifica el puerto en Administrador de dispositivos. Cierra otras consolas serie.
+
+
+OPERACIÓN + BANCO V6
+Habilita banco en Motores V6 con ruedas elevadas. Suelta LB, abre Operación, selecciona Base con Y y pulsa LB de nuevo tras reposo (1,5 s y RPM <= 2). Cambiar entre estas dos pestañas detiene movimiento activo pero conserva permiso si la parada normal es aceptada; otras pestañas, fallo, pérdida de foco y STOP deshabilitan. Y detiene movimiento activo; suelta LB antes de continuar. La vista 3D estima desplazamiento nominal a partir de RPM y dirección solicitada, no odometría. 

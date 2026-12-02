@@ -1,0 +1,7 @@
+Regenerar brazo_mesh.js desde ASSY BRAZO.step (ejecutar dentro de esta carpeta):
+  python 1_ejes_dh.py                 -> ejes de servo, a2/a3 y marco del brazo (frame.npy)
+  python 2_teselar.py "../cad/ASSY BRAZO.step" 1.0   -> solids.json (requiere: pip install cadquery-ocp)
+  python 3_asignar_piezas.py          -> names.json (nombre de pieza por sólido)
+  python 4_generar_malla.py 3         -> brazo_mesh.js (copiar a ../consola/)
+4_generar_malla.py imprime d1, a2, a3, a4, d4 y la pose CAD; si cambian, actualizar brazo_dh.py.
+Si se agregan o renombran piezas, editar LINK_OF en 4_generar_malla.py.
